@@ -1,0 +1,73 @@
+
+# Data and outputs (project-specific)
+# Keep raw data out of Git by default; adjust if you intend to version small samples
+/data/
+
+
+
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+.env/
+.venv*/
+
+# Build/Packaging
+build/
+dist/
+.eggs/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+
+# Jupyter/IPython
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+
+# IDE/Editor
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment and secrets
+.env
+*.env
+.env.local
+
+# Cache and temp
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# UMAP cache (if any)
+umap_cache/
+
+# pytest/mypy caches (if added later)
+.pytest_cache/
+.mypy_cache/
+
+# Coverage
+htmlcov/
+.coverage*
+
+# Windows
+*.orig
+
