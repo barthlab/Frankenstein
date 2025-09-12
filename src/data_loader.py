@@ -33,7 +33,8 @@ def load_from_xlsx(filepath: str) -> Dataset:
         # Check if DataFrame is empty
         if df.empty:
             raise ValueError(f"Excel file is empty: {filepath}")
-
+        print(f"Data preview: \n {df} \n")
+        
         # Convert DataFrame to list of DataInstance objects
         instances = []
         for _, row in df.iterrows():

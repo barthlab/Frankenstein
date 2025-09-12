@@ -3,6 +3,8 @@ import warnings
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Union
 
+import pandas as pd
+
 @dataclass(frozen=True, repr=False)
 class DataInstance:
     """
@@ -116,6 +118,11 @@ class Dataset:
             fix_integrity: If True, automatically conforms all instances to a
                 unified set of parameters by filling missing values with NaN.
                 If False, raises a ValueError if instances have mismatched parameters.
+
+        Dataset could be populated in several ways:
+        - append: Add a single instance
+        - extend: Add multiple instances at once
+        - add: A wrapper around append/extend that can take either a single instance or a list of instances
         """
         self._fix_integrity = fix_integrity
         self._instances: List[DataInstance] = []
@@ -280,7 +287,40 @@ class Dataset:
         data_rows = [instance.extract(*keys) for instance in self._instances]
         return np.array(data_rows, dtype=object) # Use dtype=object for mixed types
 
+    def insert_key_by_index(self, key_name: str, index_to_value_map: Dict[int, Any], anonymize_by: Optional[str] = None ) -> 'Dataset':
+        """Insert a key by index; if anonymize_key is given, replace new values with rank by its group-average."""
+        assert key_name not in self._parameters, f"Newly inserted key '{key_name}' already exists."
 
+        # Assign values from the map to each instance by its index.
+        new_values = [index_to_value_map.get(i, np.nan) for i in range(len(self.instances))]
+
+        if anonymize_by is None:
+            final_values = new_values
+        else:
+            assert anonymize_by in self._parameters, f"Anonymization parameter '{anonymize_by}' not found."
+
+            # 1. Create a map from each category to its average value.
+            categories = pd.Series(new_values)
+            values_to_average = pd.Series(self.get_param_list(anonymize_by))
+            average_map = values_to_average.groupby(categories).mean().dropna()
+
+            # 2. Create a map from each category to its 0-based integer rank.
+            sorted_categories = average_map.sort_values().index
+            rank_map = {category: rank for rank, category in enumerate(sorted_categories)}
+
+
+            # 3. Map original categories to their ranks
+            final_series = categories.map(rank_map)
+            final_values = [int(v) if pd.notna(v) else np.nan for v in final_series]
+
+
+        # Create new instances with the final (either original or ranked) values.
+        updated_instances = [inst.with_updates(**{key_name: value}) 
+                             for inst, value in zip(self.instances, final_values)]
+
+        return Dataset(updated_instances, fix_integrity=self._fix_integrity)
+        
+       
 # --- DEMONSTRATION ---
 if __name__ == "__main__":
     print("--- 1. Creating individual DataInstances ---")

@@ -13,6 +13,7 @@ __pycache__/
 *.pyo
 *.pyd
 *.so
+archive/
 
 # Virtual environments
 .venv/
